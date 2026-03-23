@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Member Feedback — Cash Flow</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    button { cursor: pointer; border: none; background: none; font: inherit; }
+    input, select { font: inherit; }
+
+    :root {
+      --bg:           #f4f6f9;
+      --white:        #ffffff;
+      --surface:      #ffffff;
+      --border:       #e4e8ef;
+      --border-light: #f0f3f7;
+      --text:         #1a2235;
+      --text-2:       #4a5568;
+      --text-3:       #8896ab;
+      --green:        #0db87e;
+      --green-light:  #e6f9f3;
+      --green-dark:   #079963;
+      --blue:         #2563eb;
+      --blue-light:   #eff6ff;
+      --red:          #e53e3e;
+      --red-light:    #fff5f5;
+      --orange:       #dd6b20;
+      --orange-light: #fffaf0;
+      --yellow:       #d69e2e;
+      --yellow-light: #fffff0;
+      --purple:       #6d28d9;
+      --purple-light: #f5f3ff;
+      --shadow-sm:    0 1px 3px rgba(0,0,0,0.08);
+      --shadow-md:    0 4px 16px rgba(0,0,0,0.10);
+      --shadow-lg:    0 8px 32px rgba(0,0,0,0.15);
+      --r-sm: 8px;
+      --r-md: 12px;
+      --r-lg: 16px;
+      --r-xl: 20px;
+      --t: 160ms ease;
+    }
+
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    /* ── Layout ── */
+    .page {
+      max-width: 430px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--bg);
+      position: relative;
+    }
+
+    /* ── Nav Bar ── */
+    .nav-bar {
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 16px 20px 12px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .nav-back {
+      font-size: 0.82rem;
+      color: var(--green);
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-bottom: 4px;
+    }
+    .nav-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .nav-sub {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
+    /* ── Tab Bar ── */
+    .tab-bar {
+      display: flex;
+      background: var(--white);
+      border-bottom: 1px solid var(--border);
+      padding: 0 16px;
+    }
+    .tab {
+      flex: 1;
+      padding: 12px 4px 10px;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-3);
+      border-bottom: 2px solid transparent;
+      transition: color var(--t), border-color var(--t);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+    .tab.active {
+      color: var(--green);
+      border-bottom-color: var(--green);
+    }
+    .tab-badge {
+      background: var(--red);
+      color: white;
+      font-size: 0.65rem;
+      font-weight: 700;
+      border-radius: 10px;
+      min-width: 16px;
+      height: 16px;
+      padding: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+    }
+    .tab.active .tab-badge { background: var(--green); }
+
+    /* ── Content ── */
+    .tab-content { display: none; padding: 16px; }
+    .tab-content.active { display: block; }
+
+    /* ── Section Header ── */
+    .section-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 10px;
+    }
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-3);
+    }
+    .section-action {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--green);
+      flex-shrink: 0;
+    }
+
+    /* ── Info Banner ── */
+    .info-banner {
+      background: var(--blue-light);
+      border: 1px solid #bfdbfe;
+      border-radius: var(--r-md);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 10px;
+      align-items: flex-start;
+    }
+    .info-banner svg { flex-shrink: 0; margin-top: 1px; }
+    .info-banner p {
+      font-size: 0.82rem;
+      color: #1e40af;
+      line-height: 1.55;
+    }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-group {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* ── Income Row ── */
+    .income-row {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      gap: 12px;
+      border-bottom: 1px solid var(--border-light);
+      transition: background var(--t);
+      position: relative;
+    }
+    .income-row:last-child { border-bottom: none; }
+    .income-row.flagged { background: #fffbf0; }
+    .income-row.removed { opacity: 0.45; }
+    .income-row.removed .income-amount { text-decoration: line-through; }
+
+    .income-icon {
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1rem;
+    }
+    .income-icon.payroll { background: var(--green-light); }
+    .income-icon.interest { background: var(--blue-light); }
+    .income-icon.refund   { background: var(--orange-light); }
+    .income-icon.transfer { background: var(--purple-light); }
+    .income-icon.brokerage{ background: #fef3c7; }
+
+    .income-info { flex: 1; min-width: 0; }
+    .income-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .income-meta {
+      font-size: 0.75rem;
+      color: var(--text-3);
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .income-type-badge {
+      font-size: 0.68rem;
+      font-weight: 700;
+      padding: 1px 7px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .badge-payroll  { background: var(--green-light);  color: var(--green-dark); }
+    .badge-interest { background: var(--blue-light);   color: var(--blue); }
+    .badge-refund   { background: var(--orange-light); color: var(--orange); }
+    .badge-transfer { background: var(--purple-light); color: var(--purple); }
+    .badge-brokerage{ background: #fef3c7;             color: #92400e; }
+    .badge-warning  { background: #fef3c7;             color: #92400e; }
+    .badge-manual   { background: var(--green-light);  color: var(--green-dark); }
+    .badge-removed  { background: #fee2e2;             color: var(--red); }
+
+    .income-right { text-align: right; flex-shrink: 0; }
+    .income-amount {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .income-amount.positive { color: var(--green-dark); }
+
+    .income-actions {
+      display: flex;
+      gap: 4px;
+      margin-top: 4px;
+      justify-content: flex-end;
+    }
+    .btn-xs {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 6px;
+      transition: background var(--t), color var(--t);
+    }
+    .btn-xs.edit  { color: var(--blue);  background: var(--blue-light); }
+    .btn-xs.remove{ color: var(--red);   background: var(--red-light); }
+    .btn-xs.undo  { color: var(--text-2); background: var(--border-light); }
+    .btn-xs:hover { filter: brightness(0.93); }
+
+    /* ── Flag warning strip ── */
+    .flag-strip {
+      background: #fffbf0;
+      border-left: 3px solid var(--yellow);
+      padding: 7px 14px;
+      font-size: 0.75rem;
+      color: #92400e;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* ── Add income button ── */
+    .btn-add-income {
+      width: 100%;
+      padding: 14px 16px;
+      background: var(--white);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--r-lg);
+      color: var(--green);
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background var(--t), border-color var(--t);
+      margin-bottom: 16px;
+    }
+    .btn-add-income:hover {
+      background: var(--green-light);
+      border-color: var(--green);
+    }
+
+    /* ── CC Bill Cards ── */
+    .cc-card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: var(--r-lg);
+      overflow: hidden;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+    .cc-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 16px 12px;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .cc-logo {
+      width: 40px; height: 40px;
+      border-radius: var(--r-sm);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .cc-info { flex: 1; min-width: 0; }
+    .cc-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cc-due {
+      font-size: 0.75rem;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+    .cc-amount {
+      text-align: right;
+      flex-shrink: 0;
+    }
+    .cc-amount-val {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+    .cc-amount-label {
+      font-size: 0.72rem;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+
+    .cc-status-row {
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #fffbf0;
+      border-bottom: 1px solid var(--border-light);
+    }
+    .cc-status-row.confirmed {
+      background: var(--green-light);
+    }
+    .cc-status-row.excluded {
+      background: var(--border-light);
+    }
+    .cc-status-label {
+      font-size: 0.78rem;
+      color: #92400e;
+      flex: 1;
+    }
+    .cc-status-row.confirmed .cc-status-label { color: var(--green-dark); }
+    .cc-status-row.excluded .cc-status-label { color: var(--text-3); }
+
+    .cc-options {
+      padding: 10px 16px 14px;
+    }
+    .cc-option {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: var(--r-md);
+      border: 1.5px solid var(--border);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color var(--t), background var(--t);
+    }
+    .cc-option:last-child { margin-bottom: 0; }
+    .cc-option:hover { border-color: var(--green); background: var(--green-light); }
+    .cc-option.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .cc-option.danger:hover { border-color: var(--red); background: var(--red-light); }
+    .cc-option.danger.selected { border-color: var(--red); background: var(--red-light); }
+    .cc-option-radio {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color var(--t);
+    }
+    .cc-option.selected .cc-option-radio { border-color: var(--green); }
+    .cc-option.selected .cc-option-radio::after {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .cc-option.danger.selected .cc-option-radio { border-color: var(--red); }
+    .cc-option.danger.selected .cc-option-radio::after { background: var(--red); }
+    .cc-option-text { flex: 1; }
+    .cc-option-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .cc-option-sub {
+      font-size: 0.75rem;
+      color: var(--text-3);
+      margin-top: 1px;
+    }
+    .cc-option.danger .cc-option-title { color: var(--red); }
+
+    .account-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 3px 10px 3px 8px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-left: 4px;
+    }
+    .account-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+    }
+
+    /* ── Save Button ── */
+    .btn-save {
+      width: 100%;
+      padding: 13px;
+      background: var(--green);
+      color: white;
+      font-size: 0.92rem;
+      font-weight: 700;
+      border-radius: var(--r-md);
+      transition: background var(--t), transform var(--t);
+      margin-top: 10px;
+    }
+    .btn-save:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-save:active { transform: translateY(0); }
+
+    /* ── Modal Overlay ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      z-index: 200;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .modal-overlay.open { display: flex; }
+
+    .modal-sheet {
+      background: var(--white);
+      width: 100%;
+      max-width: 430px;
+      border-radius: var(--r-xl) var(--r-xl) 0 0;
+      padding: 0 0 env(safe-area-inset-bottom, 0);
+      animation: slideUp 220ms ease;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to   { transform: translateY(0); }
+    }
+
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: var(--border);
+      border-radius: 2px;
+      margin: 12px auto 16px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .modal-title {
+      font-size: 1rem;
+      font-weight: 700;
+    }
+    .modal-close {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      background: var(--bg);
+      color: var(--text-3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background var(--t);
+    }
+    .modal-close:hover { background: var(--border); color: var(--text); }
+
+    .modal-body { padding: 16px 20px 24px; }
+
+    .form-group { margin-bottom: 16px; }
+    .form-label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-2);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-sm);
+      font-size: 0.92rem;
+      color: var(--text);
+      background: var(--white);
+      transition: border-color var(--t);
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .form-input:focus { border-color: var(--green); }
+    .form-input-prefix {
+      position: relative;
+    }
+    .form-input-prefix span {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      font-weight: 600;
+    }
+    .form-input-prefix .form-input { padding-left: 24px; }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .modal-note {
+      font-size: 0.78rem;
+      color: var(--text-3);
+      line-height: 1.55;
+      background: var(--bg);
+      border-radius: var(--r-sm);
+      padding: 10px 12px;
+      margin-top: 4px;
+    }
+
+    /* ── Account Selector ── */
+    .account-select-list { margin-bottom: 12px; }
+    .account-select-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: var(--r-md);
+      margin-bottom: 8px;
+      cursor: pointer;
+      transition: border-color var(--t), background var(--t);
+    }
+    .account-select-item.selected {
+      border-color: var(--green);
+      background: var(--green-light);
+    }
+    .account-select-item:hover { border-color: var(--green); }
+    .account-select-radio {
+      width: 18px; height: 18px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .account-select-item.selected .account-select-radio {
+      border-color: var(--green);
+    }
+    .account-select-item.selected .account-select-radio::after {
+      content: '';
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+    }
+    .acct-name { font-size: 0.88rem; font-weight: 600; color: var(--text); }
+    .acct-num  { font-size: 0.75rem; color: var(--text-3); margin-top: 1px; }
+
+    /* ── Toast ── */
+    #toast {
+      position: fixed;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%) translateY(12px);
+      background: var(--text);
+      color: white;
+      padding: 9px 18px;
+      border-radius: 24px;
+      font-size: 0.84rem;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 180ms, transform 180ms;
+      z-index: 999;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── Summary card ── */
+    .summary-card {
+      background: linear-gradient(135deg, #0db87e 0%, #059669 100%);
+      border-radius: var(--r-lg);
+      padding: 16px;
+      margin-bottom: 16px;
+      color: white;
+    }
+    .summary-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      opacity: 0.8;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .summary-amount {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin: 2px 0 4px;
+      letter-spacing: -0.02em;
+    }
+    .summary-sub {
+      font-size: 0.78rem;
+      opacity: 0.75;
+    }
+    .summary-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 10px;
+    }
+    .summary-item {
+      flex: 1;
+      background: rgba(255,255,255,0.15);
+      border-radius: var(--r-sm);
+      padding: 8px 10px;
+    }
+    .summary-item-label {
+      font-size: 0.7rem;
+      opacity: 0.75;
+    }
+    .summary-item-val {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <!-- Nav Bar -->
+  <div class="nav-bar">
+    <div class="nav-back">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="15 18 9 12 15 6"/></svg>
+      Cash Flow
+    </div>
+    <div class="nav-title">Review My Data</div>
+    <div class="nav-sub">Help us keep your balance accurate</div>
+  </div>
+
+  <!-- Tab Bar -->
+  <div class="tab-bar">
+    <button class="tab active" onclick="switchTab('income', this)">
+      Income
+      <span class="tab-badge" id="income-badge">3</span>
+    </button>
+    <button class="tab" onclick="switchTab('cc', this)">
+      CC Bill Accounts
+      <span class="tab-badge" id="cc-badge">2</span>
+    </button>
+  </div>
+
+  <!-- ─────────────────────────────────── -->
+  <!-- TAB 1: Income                        -->
+  <!-- ─────────────────────────────────── -->
+  <div class="tab-content active" id="tab-income">
+
+    <!-- True Balance Summary -->
+    <div class="summary-card">
+      <div class="summary-label">True Balance</div>
+      <div class="summary-amount" id="summary-balance">$4,820</div>
+      <div class="summary-sub">Based on confirmed income sources</div>
+      <div class="summary-row">
+        <div class="summary-item">
+          <div class="summary-item-label">Monthly Income</div>
+          <div class="summary-item-val" id="summary-income">$6,350</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Confirmed Sources</div>
+          <div class="summary-item-val" id="summary-sources">3 of 6</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Info Banner -->
+    <div class="info-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <p>We detected <strong>3 items</strong> that may not be stable income. Review and correct anything that looks off.</p>
+    </div>
+
+    <!-- Flagged items -->
+    <div class="section-header">
+      <span class="section-title">Needs Review</span>
+    </div>
+
+    <div class="card-group" id="flagged-group">
+      <!-- Brokerage deposit -->
+      <div class="income-row flagged" id="row-1">
+        <div class="income-icon brokerage">📈</div>
+        <div class="income-info">
+          <div class="income-name">Fidelity Brokerage</div>
+          <div class="income-meta">
+            <span class="income-type-badge badge-warning">⚠ Possible false signal</span>
+          </div>
+          <div class="income-meta" style="margin-top:3px">Mar 8 · Recurring detected</div>
+        </div>
+        <div class="income-right">
+          <div class="income-amount positive">+$1,200</div>
+          <div class="income-actions">
+            <button class="btn-xs edit" onclick="openEditModal(1)">Edit</button>
+            <button class="btn-xs remove" onclick="removeIncome(1)">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Refund -->
+      <div class="income-row flagged" id="row-2">
+        <div class="income-icon refund">↩</div>
+        <div class="income-info">
+          <div class="income-name">Amazon Refund</div>
+          <div class="income-meta">
+            <span class="income-type-badge badge-refund">Refund</span>
+          </div>
+          <div class="income-meta" style="margin-top:3px">Mar 5 · One-time</div>
+        </div>
+        <div class="income-right">
+          <div class="income-amount positive">+$87</div>
+          <div class="income-actions">
+            <button class="btn-xs edit" onclick="openEditModal(2)">Edit</button>
+            <button class="btn-xs remove" onclick="removeIncome(2)">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Transfer -->
+      <div class="income-row flagged" id="row-3">
+        <div class="income-icon transfer">⇄</div>
+        <div class="income-info">
+          <div class="income-name">Savings Transfer</div>
+          <div class="income-meta">
+            <span class="income-type-badge badge-transfer">Transfer</span>
+          </div>
+          <div class="income-meta" style="margin-top:3px">Mar 1 · Chase Savings → Checking</div>
+        </div>
+        <div class="income-right">
+          <div class="income-amount positive">+$500</div>
+          <div class="income-actions">
+            <button class="btn-xs edit" onclick="openEditModal(3)">Edit</button>
+            <button class="btn-xs remove" onclick="removeIncome(3)">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirmed income -->
+    <div class="section-header">
+      <span class="section-title">Confirmed Income</span>
+    </div>
+
+    <div class="card-group">
+      <div class="income-row" id="row-4">
+        <div class="income-icon payroll">💼</div>
+        <div class="income-info">
+          <div class="income-name">Intuit Payroll</div>
+          <div class="income-meta">
+            <span class="income-type-badge badge-payroll">Payroll</span>
+          </div>
+          <div class="income-meta" style="margin-top:3px">Every 2 weeks · Next Mar 15</div>
+        </div>
+        <div class="income-right">
+          <div class="income-amount positive">+$2,850</div>
+          <div class="income-actions">
+            <button class="btn-xs edit" onclick="openEditModal(4)">Edit</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="income-row" id="row-5">
+        <div class="income-icon interest">🏦</div>
+        <div class="income-info">
+          <div class="income-name">Chase HYSA Interest</div>
+          <div class="income-meta">
+            <span class="income-type-badge badge-interest">Interest</span>
+          </div>
+          <div class="income-meta" style="margin-top:3px">Monthly · Last Mar 1</div>
+        </div>
+        <div class="income-right">
+          <div class="income-amount positive">+$63</div>
+          <div class="income-actions">
+            <button class="btn-xs edit" onclick="openEditModal(5)">Edit</button>
+            <button class="btn-xs remove" onclick="removeIncome(5)">Remove</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="income-row" id="row-6">
+        <div class="income-icon payroll">💼</div>
+        <div class="income-info">
+          <div class="income-name">Freelance — Client A</div>
+          <div class="income-meta">
+            <span class="income-type-badge badge-manual">Manual</span>
+          </div>
+          <div class="income-meta" style="margin-top:3px">Monthly · Estimated</div>
+        </div>
+        <div class="income-right">
+          <div class="income-amount positive">+$1,400</div>
+          <div class="income-actions">
+            <button class="btn-xs edit" onclick="openEditModal(6)">Edit</button>
+            <button class="btn-xs remove" onclick="removeIncome(6)">Remove</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Add income -->
+    <button class="btn-add-income" onclick="openAddModal()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Add income source
+    </button>
+
+  </div><!-- /tab-income -->
+
+
+  <!-- ─────────────────────────────────── -->
+  <!-- TAB 2: CC Bill Payer Accounts       -->
+  <!-- ─────────────────────────────────── -->
+  <div class="tab-content" id="tab-cc">
+
+    <div class="info-banner">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round">
+        <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+      </svg>
+      <p>To calculate your True Balance, we need to know which bank account pays each credit card. Confirm or correct below.</p>
+    </div>
+
+    <!-- CC Card 1: Needs confirmation -->
+    <div class="cc-card" id="cc-card-1">
+      <div class="cc-card-header">
+        <div class="cc-logo" style="background:#fff0e6;font-size:1.2rem">💳</div>
+        <div class="cc-info">
+          <div class="cc-name">Chase Sapphire Reserve</div>
+          <div class="cc-due">Due Mar 22 · Statement balance</div>
+        </div>
+        <div class="cc-amount">
+          <div class="cc-amount-val">$1,843</div>
+          <div class="cc-amount-label">Due</div>
+        </div>
+      </div>
+      <div class="cc-status-row" id="cc1-status">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span class="cc-status-label" id="cc1-status-text">Assumed paid from linked account — please confirm</span>
+      </div>
+      <div class="cc-options" id="cc1-options">
+        <div class="cc-option selected" id="cc1-opt-1" onclick="selectCCOption(1, 1)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Chase Checking ···4821</div>
+            <div class="cc-option-sub">Linked account · Current assumption</div>
+          </div>
+          <span class="account-chip"><span class="account-dot" style="background:#2563eb"></span>Checking</span>
+        </div>
+        <div class="cc-option" id="cc1-opt-2" onclick="selectCCOption(1, 2)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Bank of America ···9104</div>
+            <div class="cc-option-sub">Linked savings account</div>
+          </div>
+          <span class="account-chip"><span class="account-dot" style="background:#0db87e"></span>Savings</span>
+        </div>
+        <div class="cc-option" id="cc1-opt-3" onclick="selectCCOption(1, 3)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Link a different account</div>
+            <div class="cc-option-sub">Connect the account that pays this bill</div>
+          </div>
+        </div>
+        <div class="cc-option danger" id="cc1-opt-4" onclick="selectCCOption(1, 4)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Exclude from True Balance</div>
+            <div class="cc-option-sub">Don't subtract this bill from available cash</div>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveCC(1)">Confirm</button>
+      </div>
+    </div>
+
+    <!-- CC Card 2: Needs confirmation -->
+    <div class="cc-card" id="cc-card-2">
+      <div class="cc-card-header">
+        <div class="cc-logo" style="background:#e6f0ff;font-size:1.2rem">💳</div>
+        <div class="cc-info">
+          <div class="cc-name">Amex Gold</div>
+          <div class="cc-due">Due Mar 28 · Statement balance</div>
+        </div>
+        <div class="cc-amount">
+          <div class="cc-amount-val">$642</div>
+          <div class="cc-amount-label">Due</div>
+        </div>
+      </div>
+      <div class="cc-status-row" id="cc2-status">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#92400e" stroke-width="2" stroke-linecap="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <span class="cc-status-label" id="cc2-status-text">Assumed paid from linked account — please confirm</span>
+      </div>
+      <div class="cc-options" id="cc2-options">
+        <div class="cc-option selected" id="cc2-opt-1" onclick="selectCCOption(2, 1)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Chase Checking ···4821</div>
+            <div class="cc-option-sub">Linked account · Current assumption</div>
+          </div>
+          <span class="account-chip"><span class="account-dot" style="background:#2563eb"></span>Checking</span>
+        </div>
+        <div class="cc-option" id="cc2-opt-2" onclick="selectCCOption(2, 2)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Bank of America ···9104</div>
+            <div class="cc-option-sub">Linked savings account</div>
+          </div>
+          <span class="account-chip"><span class="account-dot" style="background:#0db87e"></span>Savings</span>
+        </div>
+        <div class="cc-option" id="cc2-opt-3" onclick="selectCCOption(2, 3)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Link a different account</div>
+            <div class="cc-option-sub">Connect the account that pays this bill</div>
+          </div>
+        </div>
+        <div class="cc-option danger" id="cc2-opt-4" onclick="selectCCOption(2, 4)">
+          <div class="cc-option-radio"></div>
+          <div class="cc-option-text">
+            <div class="cc-option-title">Exclude from True Balance</div>
+            <div class="cc-option-sub">Don't subtract this bill from available cash</div>
+          </div>
+        </div>
+        <button class="btn-save" onclick="saveCC(2)">Confirm</button>
+      </div>
+    </div>
+
+    <!-- CC Card 3: Already confirmed -->
+    <div class="cc-card" id="cc-card-3">
+      <div class="cc-card-header">
+        <div class="cc-logo" style="background:#f0faf5;font-size:1.2rem">💳</div>
+        <div class="cc-info">
+          <div class="cc-name">Citi Double Cash</div>
+          <div class="cc-due">Due Apr 3 · Statement balance</div>
+        </div>
+        <div class="cc-amount">
+          <div class="cc-amount-val">$291</div>
+          <div class="cc-amount-label">Due</div>
+        </div>
+      </div>
+      <div class="cc-status-row confirmed" id="cc3-status">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="cc-status-label" id="cc3-status-text">Confirmed · Paid from Chase Checking ···4821</span>
+        <button class="btn-xs edit" style="color:var(--green-dark);background:rgba(255,255,255,0.6)" onclick="toggleCCEdit(3)">Change</button>
+      </div>
+    </div>
+
+  </div><!-- /tab-cc -->
+
+</div><!-- /page -->
+
+
+<!-- ─────────────────────── -->
+<!-- Edit Income Modal       -->
+<!-- ─────────────────────── -->
+<div class="modal-overlay" id="modal-edit">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title" id="modal-edit-title">Edit Income</span>
+      <button class="modal-close" onclick="closeModal('modal-edit')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Source name</label>
+        <input class="form-input" id="edit-name" type="text" placeholder="e.g., Payroll, Freelance">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Amount</label>
+          <div class="form-input-prefix">
+            <span>$</span>
+            <input class="form-input" id="edit-amount" type="number" placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Frequency</label>
+          <select class="form-input" id="edit-freq">
+            <option>Biweekly</option>
+            <option>Monthly</option>
+            <option>Weekly</option>
+            <option>One-time</option>
+            <option>Irregular</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" id="edit-type">
+          <option value="payroll">Payroll / Salary</option>
+          <option value="freelance">Freelance / Side income</option>
+          <option value="interest">Interest / Dividends</option>
+          <option value="refund">Refund</option>
+          <option value="transfer">Transfer (not income)</option>
+          <option value="brokerage">Brokerage deposit (not income)</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="modal-note">
+        Changes apply to future calendar predictions. Historical transactions are not modified.
+      </div>
+      <button class="btn-save" onclick="saveEdit()">Save changes</button>
+    </div>
+  </div>
+</div>
+
+
+<!-- ─────────────────────── -->
+<!-- Add Income Modal        -->
+<!-- ─────────────────────── -->
+<div class="modal-overlay" id="modal-add">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-header">
+      <span class="modal-title">Add Income Source</span>
+      <button class="modal-close" onclick="closeModal('modal-add')">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">Source name</label>
+        <input class="form-input" id="add-name" type="text" placeholder="e.g., Rental income, Side gig">
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Amount</label>
+          <div class="form-input-prefix">
+            <span>$</span>
+            <input class="form-input" id="add-amount" type="number" placeholder="0">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Frequency</label>
+          <select class="form-input" id="add-freq">
+            <option>Monthly</option>
+            <option>Biweekly</option>
+            <option>Weekly</option>
+            <option>Irregular</option>
+          </select>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Type</label>
+        <select class="form-input" id="add-type">
+          <option value="payroll">Payroll / Salary</option>
+          <option value="freelance">Freelance / Side income</option>
+          <option value="interest">Interest / Dividends</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">First expected date</label>
+        <input class="form-input" id="add-date" type="date">
+      </div>
+      <button class="btn-save" onclick="saveAdd()">Add income</button>
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<script>
+  // ── Tab switching ───────────────────────────────────────────────
+  function switchTab(tab, el) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+  }
+
+  // ── Toast ───────────────────────────────────────────────────────
+  let _toastT;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(_toastT);
+    _toastT = setTimeout(() => el.classList.remove('show'), 2400);
+  }
+
+  // ── Income: Remove ──────────────────────────────────────────────
+  const removedRows = new Set();
+
+  function removeIncome(id) {
+    const row = document.getElementById('row-' + id);
+    row.classList.add('removed');
+    // Replace remove button with undo
+    const removeBtn = row.querySelector('.btn-xs.remove');
+    if (removeBtn) {
+      removeBtn.className = 'btn-xs undo';
+      removeBtn.textContent = 'Undo';
+      removeBtn.onclick = () => undoRemove(id);
+    }
+    removedRows.add(id);
+    updateBadge();
+    showToast('Removed from income');
+  }
+
+  function undoRemove(id) {
+    const row = document.getElementById('row-' + id);
+    row.classList.remove('removed');
+    const undoBtn = row.querySelector('.btn-xs.undo');
+    if (undoBtn) {
+      undoBtn.className = 'btn-xs remove';
+      undoBtn.textContent = 'Remove';
+      undoBtn.onclick = () => removeIncome(id);
+    }
+    removedRows.delete(id);
+    updateBadge();
+    showToast('Restored');
+  }
+
+  function updateBadge() {
+    const flaggedRows = document.querySelectorAll('.income-row.flagged:not(.removed)');
+    const count = flaggedRows.length;
+    const badge = document.getElementById('income-badge');
+    badge.textContent = count;
+    badge.style.display = count === 0 ? 'none' : 'inline-flex';
+  }
+
+  // ── Income: Edit Modal ──────────────────────────────────────────
+  const incomeData = {
+    1: { name: 'Fidelity Brokerage', amount: 1200, freq: 'Monthly', type: 'brokerage' },
+    2: { name: 'Amazon Refund',      amount: 87,   freq: 'One-time', type: 'refund' },
+    3: { name: 'Savings Transfer',   amount: 500,  freq: 'Monthly',  type: 'transfer' },
+    4: { name: 'Intuit Payroll',     amount: 2850, freq: 'Biweekly', type: 'payroll' },
+    5: { name: 'Chase HYSA Interest',amount: 63,   freq: 'Monthly',  type: 'interest' },
+    6: { name: 'Freelance — Client A',amount: 1400, freq: 'Monthly', type: 'freelance' },
+  };
+  let editingId = null;
+
+  function openEditModal(id) {
+    editingId = id;
+    const d = incomeData[id];
+    document.getElementById('modal-edit-title').textContent = 'Edit Income';
+    document.getElementById('edit-name').value   = d.name;
+    document.getElementById('edit-amount').value = d.amount;
+    document.getElementById('edit-freq').value   = d.freq;
+    document.getElementById('edit-type').value   = d.type;
+    document.getElementById('modal-edit').classList.add('open');
+  }
+
+  function saveEdit() {
+    if (!editingId) return;
+    const name   = document.getElementById('edit-name').value.trim();
+    const amount = document.getElementById('edit-amount').value;
+    const type   = document.getElementById('edit-type').value;
+    if (!name || !amount) { showToast('Please fill all fields'); return; }
+
+    const row = document.getElementById('row-' + editingId);
+    row.querySelector('.income-name').textContent = name;
+    row.querySelector('.income-amount').textContent = '+$' + Number(amount).toLocaleString();
+
+    // Update badge if type changed from flagged
+    const warningBadge = row.querySelector('.badge-warning');
+    if (warningBadge && (type === 'payroll' || type === 'freelance' || type === 'interest')) {
+      warningBadge.className = 'income-type-badge badge-manual';
+      warningBadge.textContent = 'Manual';
+      row.classList.remove('flagged');
+      updateBadge();
+    }
+
+    incomeData[editingId].name   = name;
+    incomeData[editingId].amount = Number(amount);
+    incomeData[editingId].type   = type;
+
+    closeModal('modal-edit');
+    showToast('Income updated');
+  }
+
+  function openAddModal() {
+    document.getElementById('add-name').value   = '';
+    document.getElementById('add-amount').value = '';
+    // Set default date to today
+    const today = new Date().toISOString().split('T')[0];
+    document.getElementById('add-date').value = today;
+    document.getElementById('modal-add').classList.add('open');
+  }
+
+  function saveAdd() {
+    const name   = document.getElementById('add-name').value.trim();
+    const amount = document.getElementById('add-amount').value;
+    if (!name || !amount) { showToast('Please fill all fields'); return; }
+
+    // Add a new confirmed row
+    const confirmedGroup = document.querySelectorAll('.card-group')[1];
+    const newId = Date.now();
+    const row = document.createElement('div');
+    row.className = 'income-row';
+    row.id = 'row-' + newId;
+    row.innerHTML = `
+      <div class="income-icon payroll">💼</div>
+      <div class="income-info">
+        <div class="income-name">${escHtml(name)}</div>
+        <div class="income-meta"><span class="income-type-badge badge-manual">Manual</span></div>
+        <div class="income-meta" style="margin-top:3px">Added manually</div>
+      </div>
+      <div class="income-right">
+        <div class="income-amount positive">+$${Number(amount).toLocaleString()}</div>
+        <div class="income-actions">
+          <button class="btn-xs edit" onclick="openEditModal('${newId}')">Edit</button>
+          <button class="btn-xs remove" onclick="removeIncome('${newId}')">Remove</button>
+        </div>
+      </div>`;
+    incomeData[newId] = { name, amount: Number(amount), type: 'manual' };
+    confirmedGroup.appendChild(row);
+
+    closeModal('modal-add');
+    showToast('Income source added');
+  }
+
+  function escHtml(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // ── CC Bill Payer ───────────────────────────────────────────────
+  const ccState = { 1: 1, 2: 1 };
+
+  function selectCCOption(cardId, optId) {
+    // Clear all selected for this card
+    for (let i = 1; i <= 4; i++) {
+      const opt = document.getElementById(`cc${cardId}-opt-${i}`);
+      if (opt) opt.classList.remove('selected');
+    }
+    document.getElementById(`cc${cardId}-opt-${optId}`).classList.add('selected');
+    ccState[cardId] = optId;
+  }
+
+  function saveCC(cardId) {
+    const optId = ccState[cardId];
+    const statusRow  = document.getElementById(`cc${cardId}-status`);
+    const statusText = document.getElementById(`cc${cardId}-status-text`);
+    const options    = document.getElementById(`cc${cardId}-options`);
+
+    let msg = '';
+    if (optId === 1) {
+      msg = 'Confirmed · Paid from Chase Checking ···4821';
+      statusRow.className = 'cc-status-row confirmed';
+      statusRow.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="cc-status-label">${msg}</span>
+        <button class="btn-xs edit" style="color:var(--green-dark);background:rgba(255,255,255,0.6)" onclick="toggleCCEdit(${cardId})">Change</button>`;
+      options.style.display = 'none';
+    } else if (optId === 2) {
+      msg = 'Confirmed · Paid from Bank of America ···9104';
+      statusRow.className = 'cc-status-row confirmed';
+      statusRow.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span class="cc-status-label">${msg}</span>
+        <button class="btn-xs edit" style="color:var(--green-dark);background:rgba(255,255,255,0.6)" onclick="toggleCCEdit(${cardId})">Change</button>`;
+      options.style.display = 'none';
+    } else if (optId === 3) {
+      showToast('Redirecting to link account…');
+      return;
+    } else if (optId === 4) {
+      msg = 'Excluded from True Balance';
+      statusRow.className = 'cc-status-row excluded';
+      statusRow.innerHTML = `
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="var(--text-3)" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+        <span class="cc-status-label">${msg}</span>
+        <button class="btn-xs edit" style="color:var(--text-2);background:var(--border-light)" onclick="toggleCCEdit(${cardId})">Change</button>`;
+      options.style.display = 'none';
+    }
+
+    // Update badge
+    const pending = document.querySelectorAll('[id^="cc"][id$="-status"].cc-status-row:not(.confirmed):not(.excluded)').length;
+    const badge = document.getElementById('cc-badge');
+    badge.textContent = pending;
+    badge.style.display = pending === 0 ? 'none' : 'inline-flex';
+
+    showToast('Saved');
+  }
+
+  function toggleCCEdit(cardId) {
+    const options = document.getElementById(`cc${cardId}-options`);
+    if (options) {
+      options.style.display = options.style.display === 'none' ? 'block' : 'none';
+    } else {
+      // Re-show options for card 3 which didn't have them rendered initially
+      showToast('Coming soon');
+    }
+  }
+
+  // ── Modal helpers ───────────────────────────────────────────────
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  // Close modal on overlay click
+  document.querySelectorAll('.modal-overlay').forEach(overlay => {
+    overlay.addEventListener('click', e => {
+      if (e.target === overlay) overlay.classList.remove('open');
+    });
+  });
+</script>
+</body>
+</html>
